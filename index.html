@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Новогодние письма</title>
+<style>
+:root{--ink:#3b2f52;--bg:linear-gradient(160deg,#dfeaff,#f3e3f6 50%,#ffe4df);--g1:rgba(255,255,255,.65);--g2:rgba(255,255,255,.25);--line:rgba(255,255,255,.8);--snow:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#f6eefc;--bg:linear-gradient(160deg,#141a3a,#35234f 55%,#6b3a5c);--g1:rgba(255,255,255,.17);--g2:rgba(255,255,255,.05);--line:rgba(255,255,255,.28)}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{min-height:100vh;background:var(--bg) fixed;color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",sans-serif;padding:calc(env(safe-area-inset-top) + 70px) 16px calc(env(safe-area-inset-bottom) + 115px)}
+canvas{position:fixed;inset:0;pointer-events:none}
+.orb{position:fixed;width:260px;height:260px;border-radius:50%;filter:blur(60px);opacity:.55;animation:float 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes float{to{transform:translate(50px,70px) scale(1.2)}}
+#lights{position:fixed;top:env(safe-area-inset-top);left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
+#lights i{width:8px;height:11px;border-radius:50%;box-shadow:0 0 14px 3px currentColor;background:currentColor;animation:blink 2.4s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.25}}
+.glass{position:relative;background:linear-gradient(135deg,var(--g1),var(--g2));backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--line);border-radius:28px;box-shadow:inset 0 1px 1px var(--line),inset 0 -12px 30px rgba(255,255,255,.07),0 18px 45px rgba(40,20,70,.2)}
+main{position:relative;max-width:520px;margin:auto}
+h1,h2{font-family:Georgia,serif;font-weight:400;text-align:center}
+h1{font-size:30px}h2{font-size:21px;margin-bottom:10px}
+.sub{text-align:center;opacity:.75;margin:6px 0 18px}
+.card{padding:22px;margin-bottom:16px}
+label{display:block;margin:0 0 14px;font-weight:600}
+textarea,input{width:100%;margin-top:6px;padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:var(--g2);color:inherit;font-family:inherit;font-size:16px;line-height:1.4;outline:0}
+textarea{min-height:92px;resize:vertical}
+button{font-family:inherit;font-size:16px;font-weight:600;color:inherit;cursor:pointer;border:0;background:none}
+.main{width:100%;padding:14px;border-radius:40px}
+.msg{text-align:center;margin-top:10px;min-height:1.5em}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 14px}
+small{opacity:.7}
+.big{padding:70px 24px;text-align:center;font:26px Georgia,serif}
+.time{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.time div{padding:24px 8px;text-align:center}
+.time b{display:block;font:400 46px Georgia,serif;font-variant-numeric:tabular-nums}
+#mb{position:fixed;z-index:3;top:calc(env(safe-area-inset-top) + 18px);left:16px;padding:10px 20px}
+nav.glass{position:fixed;z-index:2;top:calc(env(safe-area-inset-top) + 74px);left:12px;width:240px;padding:12px;transition:.45s cubic-bezier(.3,1.4,.5,1);transform:translateX(-120%)}
+nav.on{transform:none}
+nav button{display:block;width:100%;text-align:left;padding:13px 16px;border-radius:20px}
+nav button.sel{background:var(--g1);box-shadow:inset 0 1px 1px var(--line)}
+section{animation:in .5s}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@media(min-width:900px){#mb{display:none}nav.glass{transform:none;top:90px;left:24px}}
+#stat{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;margin-bottom:16px;border-radius:40px}
+#stat i{flex:none;width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.35}
+#stat.yes i{background:#57d992;opacity:1;box-shadow:0 0 12px 3px #57d992}
+#player{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:520px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 20px 10px 10px;border-radius:44px}
+#player div{flex:1;min-width:0}
+#player b{display:block;font:400 17px Georgia,serif}
+#tm{float:right;font-variant-numeric:tabular-nums}
+#play{flex:none;position:relative;width:52px;height:52px;border-radius:50%}
+#play::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ff8fbc,#b39cff,#7fbcff,#ffc870,#ff8fbc);box-shadow:inset 0 2px 6px #fff}
+#play::after{content:"";position:absolute;left:21px;top:17px;border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
+#player.on #play::before{animation:spin 4s linear infinite}
+#player.on #play::after{left:19px;width:6px;height:18px;border:0;border-left:4px solid #fff;border-right:4px solid #fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+#seek{-webkit-appearance:none;appearance:none;height:20px;margin:0;padding:0;border:0;border-radius:0;background:linear-gradient(90deg,var(--ink) var(--p,0%),var(--line) var(--p,0%)) center/100% 4px no-repeat}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,#player.on #play::before{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="orb" style="background:#ff9ec4;top:10%;left:-60px"></div>
+<div class="orb" style="background:#8fc4ff;bottom:5%;right:-60px"></div>
+<canvas id="snow"></canvas>
+<div id="lights"></div>
+<button id="mb" class="glass">Меню</button>
+<nav class="glass">
+<button data-t="letter" class="sel">Письмо</button>
+<button data-t="timer">Таймер</button>
+<button data-t="peek">Узнать что написал</button>
+<button data-t="secret">Секрет…</button>
+</nav>
+<main>
+<section id="letter">
+<h1>Новогоднее письмо</h1>
+<p class="sub">Откроется 31 декабря в 23:59 по Москве</p>
+<p class="glass" id="stat"><i></i><span>Проверяю, написал ли собеседник…</span></p>
+<form id="login" class="glass card" hidden>
+<label>Пароль<input type="password" id="pw" autocomplete="current-password"></label>
+<button class="main glass">Войти</button>
+</form>
+<div id="her"></div>
+<form id="f" class="glass card">
+<label>Что я подарю на Новый год<textarea name="gift" maxlength="3000"></textarea></label>
+<label>Что хочу сказать, но не могу<textarea name="unsaid" maxlength="3000"></textarea></label>
+<label>Пожелания<textarea name="wish" maxlength="3000"></textarea></label>
+<button class="main glass">Сохранить</button>
+</form>
+<p class="msg" id="st"></p>
+</section>
+<section id="timer" hidden>
+<h1>До открытия</h1><p class="sub">31 декабря, 23:59</p>
+<div class="time">
+<div class="glass"><b></b>дней</div><div class="glass"><b></b>часов</div>
+<div class="glass"><b></b>минут</div><div class="glass"><b></b>секунд</div>
+</div>
+</section>
+<section id="peek" hidden><div id="pk"><div class="glass big">подруга, пока не доступно…</div></div></section>
+<section id="secret" hidden><div class="glass big">иди нахуй</div></section>
+</main>
+<div id="player" class="glass">
+<button type="button" id="play" aria-label="Играть"></button>
+<div><b>ДИНАСТИЯ</b><small>VILLIAN, madk1d</small><small id="tm">0:00</small>
+<input type="range" id="seek" min="0" max="1000" value="0" aria-label="Перемотка"></div>
+</div>
+<audio id="au" src="song.m4a" preload="metadata" loop></audio>
+<script>
+// Сюда вставьте адрес вашей базы Firebase (без / в конце)
+const DB = "https://merry-christmas-99eef-default-rtdb.europe-west1.firebasedatabase.app";
+const OPEN = Date.parse("2026-12-31T23:59:00+03:00");
+const $ = s => document.querySelector(s), nav = $("nav"), f = $("#f"), st = $("#st");
+const admin = location.hash === "#admin", who = admin ? "him" : "her";
+addEventListener("hashchange", () => location.reload());
+const store = {
+  get: k => { try { return localStorage.getItem(k) || "" } catch (e) { return "" } },
+  set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} }
+};
+let pass = admin ? store.get("pw") : "", opened = false, shown = false, filled = false;
+
+function show(t) {
+  document.querySelectorAll("section").forEach(s => s.hidden = s.id !== t);
+  nav.querySelectorAll("button").forEach(b => b.classList.toggle("sel", b.dataset.t === t));
+  nav.classList.remove("on");
+}
+nav.onclick = e => e.target.dataset.t && show(e.target.dataset.t);
+$("#mb").onclick = () => nav.classList.toggle("on");
+
+function card(title, d) {
+  const c = document.createElement("div");
+  c.className = "glass card";
+  const add = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; c.append(e) };
+  add("h2", title);
+  if (!d) add("p", "Пока ничего не написано", "sub");
+  else [["gift", "Подарок"], ["unsaid", "То, что трудно сказать"], ["wish", "Пожелания"]].forEach(([k, n]) => { add("small", n); add("p", d[k] || "—", "txt") });
+  return c;
+}
+
+async function load() {
+  if (!DB || (!opened && !pass)) return;
+  const q = opened ? "" : "?orderBy=%22%24key%22&startAt=" + encodeURIComponent(JSON.stringify(pass));
+  try {
+    const r = await fetch(DB + "/letters.json" + q, { cache: "no-store" });
+    if (r.status === 401 && !opened) { pass = ""; store.set("pw", ""); st.textContent = "Неверный пароль"; return setup() }
+    if (!r.ok) return;
+    const d = await r.json() || {};
+    if (admin && !opened) {
+      store.set("pw", pass); $("#login").hidden = true; f.hidden = false; st.textContent = "";
+      $("#her").replaceChildren(card("Она написала", d.her));
+      if (!filled) ["her", "him"].forEach(k => d[k] && flag(k));
+      if (!filled && d.him) ["gift", "unsaid", "wish"].forEach(k => { if (!f[k].value) f[k].value = d.him[k] || "" });
+      filled = true;
+    }
+    if (opened) {
+      shown = true;
+      $("#pk").replaceChildren(card(admin ? "Она написала" : "Он написал", admin ? d.her : d.him));
+    }
+  } catch (e) {}
+}
+
+function setup() {
+  $("#login").hidden = !admin || opened;
+  f.hidden = opened || admin;
+}
+$("#login").onsubmit = e => { e.preventDefault(); pass = $("#pw").value.trim(); st.textContent = DB ? "Проверяю…" : "Сначала подключите базу"; load() };
+
+if (!admin) f.oninput = () => store.set("draft", JSON.stringify(Object.fromEntries(new FormData(f))));
+if (!admin) try { Object.entries(JSON.parse(store.get("draft"))).forEach(([k, v]) => f[k].value = v) } catch (e) {}
+
+f.onsubmit = async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f));
+  if (!Object.values(d).join("").trim()) return st.textContent = "Напишите хотя бы одно поле";
+  if (!DB) return st.textContent = "База ещё не подключена";
+  st.textContent = "Сохраняю…";
+  try {
+    const r = await fetch(DB + "/letters/" + who + ".json", { method: "PUT", body: JSON.stringify(d) });
+    if (!r.ok) throw 0;
+    flag(who);
+    st.textContent = "Сохранено. Откроется 31 декабря в 23:59";
+  } catch (x) { st.textContent = "Не получилось сохранить. Попробуйте ещё раз" }
+};
+
+function flag(k) { fetch(DB + "/flags/" + k + ".json", { method: "PUT", body: "true" }).catch(() => {}) }
+async function check() {
+  const t = $("#stat span");
+  try {
+    const r = await fetch(DB + "/flags/" + (admin ? "her" : "him") + ".json", { cache: "no-store" });
+    if (!r.ok) throw 0;
+    const yes = await r.json() === true;
+    $("#stat").classList.toggle("yes", yes);
+    t.textContent = yes ? "Твой собеседник уже написал письмо" : "Твой собеседник ещё не написал письмо";
+  } catch (e) { t.textContent = "Пока не получилось проверить" }
+}
+check();
+
+const au = $("#au"), seek = $("#seek");
+$("#play").onclick = () => au.paused ? au.play().catch(() => $("#tm").textContent = "нет song.m4a") : au.pause();
+au.onplay = au.onpause = () => {
+  $("#player").classList.toggle("on", !au.paused);
+  $("#play").setAttribute("aria-label", au.paused ? "Играть" : "Пауза");
+};
+au.ontimeupdate = () => {
+  const p = au.duration ? au.currentTime / au.duration : 0;
+  seek.value = p * 1000;
+  seek.style.setProperty("--p", p * 100 + "%");
+  $("#tm").textContent = Math.floor(au.currentTime / 60) + ":" + String(Math.floor(au.currentTime % 60)).padStart(2, "0");
+};
+seek.oninput = () => { if (au.duration) au.currentTime = seek.value / 1000 * au.duration };
+
+let n = 0;
+function tick() {
+  const s = Math.max(0, Math.ceil((OPEN - Date.now()) / 1000));
+  [s / 86400, s / 3600 % 24, s / 60 % 60, s % 60].forEach((v, i) => document.querySelectorAll(".time b")[i].textContent = Math.floor(v));
+  if (!s && !opened) { opened = true; setup(); $("#her").replaceChildren(); st.textContent = "Письма открыты"; load(); show("peek") }
+  n++;
+  if (n % 10 === 0) check();
+  if (opened && !shown && n % 5 === 0) load();
+  if (admin && !opened && n % 15 === 0) load();
+}
+setup(); tick(); load(); setInterval(tick, 1000);
+
+["#ffd58a", "#ff9ec4", "#9fd0ff", "#c6b2ff"].flatMap(c => [c, c, c]).forEach((c, i) => {
+  const l = document.createElement("i");
+  l.style.cssText = "color:" + ["#ffd58a", "#ff9ec4", "#9fd0ff", "#c6b2ff"][i % 4] + ";margin-top:" + (4 + (i % 3) * 5) + "px;animation-delay:" + i * .3 + "s";
+  $("#lights").append(l);
+});
+const cv = $("#snow"), x = cv.getContext("2d");
+const flakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.5, p: Math.random() * 6 }));
+function snow(t) {
+  if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight }
+  x.clearRect(0, 0, cv.width, cv.height);
+  x.fillStyle = "rgba(255,255,255,.8)";
+  flakes.forEach(p => {
+    p.y = (p.y + p.r * .00035) % 1;
+    x.beginPath();
+    x.arc(p.x * cv.width + Math.sin(t / 1400 + p.p) * 18, p.y * cv.height, p.r, 0, 7);
+    x.fill();
+  });
+  requestAnimationFrame(snow);
+}
+requestAnimationFrame(snow);
+</script>
+</body>
+</html>
